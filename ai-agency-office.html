@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI Marketing Agency – Virtual Office</title>
+<meta name="claude:search" content="Interactive 3D virtual office for an AI marketing agency. Fifteen cute robot employees sit at desks, walk, chat, collaborate, take breaks and join meetings. Click a robot to see a profile and focus the camera. Futuristic navy and teal office. Similar to a 3D office simulation or Sims-style game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--navy:#101B35;--slate:#26334C;--cyan:#45D6E8;--turq:#16B8B0;--purple:#8064C9;--lav:#B9A3F5;--ice:#D9E8F5;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:var(--navy);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ice);overflow:hidden}
+canvas{display:block;touch-action:none}
+.glass{background:rgba(16,27,53,.72);backdrop-filter:blur(12px);border:1px solid rgba(69,214,232,.28);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#top{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px}
+#top h1{font-size:15px;margin:0 auto 0 0;letter-spacing:.04em}
+#top h1 span{color:var(--cyan)}
+button{font:inherit;font-size:13px;color:var(--ice);background:rgba(69,214,232,.12);border:1px solid rgba(69,214,232,.35);border-radius:10px;padding:6px 11px;cursor:pointer;transition:.2s}
+button:hover:not(:disabled){background:rgba(69,214,232,.3)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:linear-gradient(135deg,var(--purple),var(--turq));border:0;font-weight:600}
+#roster{position:fixed;left:12px;top:78px;width:178px;max-height:calc(100% - 130px);overflow:auto;padding:8px}
+#roster button{display:block;width:100%;text-align:left;margin-bottom:4px;padding:5px 8px;font-size:12px}
+#roster b{color:var(--cyan)}
+#panel{position:fixed;right:12px;top:78px;width:310px;max-height:calc(100% - 130px);overflow:auto;padding:16px;display:none}
+#panel h2{margin:0;font-size:22px}
+#panel .t{color:var(--lav);font-size:13px;margin-bottom:10px}
+#panel dl{margin:0;font-size:13px}#panel dt{color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}#panel dd{margin:2px 0 0}
+#panel h4{margin:14px 0 4px;font-size:12px;color:var(--cyan);text-transform:uppercase;letter-spacing:.08em}
+#panel p{font-size:13px;line-height:1.45;margin:4px 0}
+#close{position:absolute;right:10px;top:8px}
+#foot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px 14px;font-size:11px;color:var(--lav);text-align:center;max-width:92%}
+@media(max-width:760px){#roster{display:none}#panel{left:12px;width:auto;top:auto;bottom:48px;max-height:45%}}
+</style></head><body>
+<div id="top" class="glass"><h1>AI MARKETING AGENCY <span>· Virtual Office</span></h1>
+<button id="ov">Overview</button><button id="cf">Conference</button><button id="lg">Lounge</button><button id="rc">Reception</button>
+<button id="meet" class="pri">Call team meeting</button><button id="snd">🔇 Sound</button></div>
+<div id="roster" class="glass"></div>
+<aside id="panel" class="glass"><button id="close">✕</button><h2 id="pn"></h2><div class="t" id="pt"></div>
+<dl><dt>Department</dt><dd id="pd"></dd><dt>Status</dt><dd id="ps"></dd><dt>Current activity</dt><dd id="pa"></dd></dl>
+<h4>About</h4><p id="pb"></p>
+<h4>Tasks</h4><p>No tasks recorded. The task system and Mimi’s orchestration backend arrive in Phase 6.</p>
+<button disabled>Assign task</button> <button disabled>Send instruction</button></aside>
+<div id="foot" class="glass">Drag to rotate · scroll or pinch buttons to zoom · click a robot · Phase 1: ambient animation only, not real agent activity</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,$=id=>document.getElementById(id),PI=Math.PI;
+const R=[
+["Mimi","Chief Marketing Officer","Executive Office","Main AI orchestrator. Leads the agency, delegates tasks, coordinates departments and reviews completed work.",0x8064C9],
+["Piper","Market Researcher","Market Research Department","Researches market demand, customer behavior, trends and niche opportunities.",0x45D6E8],
+["Scouty","Shopee Product Hunter","Product Research Department","Finds potential Shopee affiliate products and evaluates their earning potential.",0x16B8B0],
+["Bubbles","Marketing Strategist","Marketing Strategy Department","Creates marketing strategies, campaign concepts and promotional plans.",0xF4B7D5],
+["Penny","Conversion Copywriter","Copywriting Department","Writes persuasive descriptions, hooks, captions, headlines and calls to action.",0xB9A3F5],
+["Scripty","Video Scriptwriter","Scriptwriting Department","Creates short-form video scripts, storytelling concepts and promotional video outlines.",0x6C8EE8],
+["Pixie","AI Graphic Designer","Graphic Design Studio","Creates visual concepts, thumbnails, promotional graphics and marketing creatives.",0xE87BC0],
+["Viddy","AI Video Producer","Video Production Studio","Produces video concepts, video assets and short-form promotional content.",0xF29E6B],
+["Posty","Social Media Manager and Publisher","Social Media Department","Organizes content calendars and manages authorized publishing workflows.",0x7BD3A8],
+["Checky","Marketing Quality Auditor","Quality Assurance Department","Reviews marketing materials for quality, accuracy, consistency and completeness.",0xE8D36B],
+["Meta","Facebook and Instagram Policy Compliance Officer","Meta Compliance Department","Reviews content against applicable Meta advertising and platform policies.",0x5B7BFF],
+["Shopee","Shopee Affiliate Policy Compliance Officer","Shopee Compliance Department","Reviews affiliate content against applicable Shopee affiliate rules and requirements.",0xEE7A4D],
+["Buddy","Marketing Performance Analyst","Analytics Department","Analyzes actual campaign performance, clicks, conversions, orders and commissions.",0x4FD1C5],
+["Coco","SEO and Content Trend Specialist","SEO and Content Research Area","Researches keywords, search trends, content opportunities and SEO improvements.",0xA5D86B],
+["Teddy","Competitor and Affiliate Intelligence Analyst","Competitor Research Area","Researches competitors, affiliate strategies, product positioning and market opportunities.",0xC59A6B]];
+
+const scene=new T.Scene();scene.background=new T.Color(0x101B35);scene.fog=new T.Fog(0x101B35,110,200);
+const cam=new T.PerspectiveCamera(45,1,.5,400);
+const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.outputEncoding=T.sRGBEncoding;document.body.appendChild(ren.domElement);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.2},o));
+const add=(geo,mat,x,y,z,p)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);(p||scene).add(m);return m};
+const B=(w,h,d,c,x,y,z,p,o)=>add(new T.BoxGeometry(w,h,d),M(c,o),x,y,z,p);
+const glow=c=>({emissive:c,emissiveIntensity:.9});
+const glass=c=>({transparent:true,opacity:.22,emissive:c,emissiveIntensity:.35,roughness:.1});
+
+function canvasTex(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');fn(c);const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;return t}
+function sprite(tex,sx,sy,x,y,z,p){const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));s.scale.set(sx,sy,1);s.position.set(x,y,z);s.renderOrder=10;(p||scene).add(s);return s}
+function label(text,x,y,z,sx){sprite(canvasTex(512,96,c=>{c.fillStyle='rgba(16,27,53,.75)';c.roundRect(4,4,504,88,20);c.fill();c.fillStyle='#45D6E8';c.font='bold 44px system-ui';c.textAlign='center';c.fillText(text,256,62)}),sx||11,sx?sx*.19:2.1,x,y,z)}
+function nameTag(n,t,col){const hex='#'+col.toString(16).padStart(6,'0');return canvasTex(512,150,c=>{c.fillStyle='rgba(16,27,53,.92)';c.roundRect(4,4,504,142,26);c.fill();c.lineWidth=6;c.strokeStyle=hex;c.stroke();c.fillStyle='#fff';c.font='bold 62px system-ui';c.textAlign='center';c.fillText(n,256,64);let f=38;do{c.font=f+'px system-ui';f--}while(c.measureText(t).width>470&&f>14);c.fillStyle='#D9E8F5';c.fillText(t,256,118)})}
+
+/* ---------- office shell ---------- */
+add(new T.PlaneGeometry(76,52),M(0x173F4A,{roughness:.25,metalness:.5}),0,0,0).rotation.x=-PI/2;
+const grid=new T.GridHelper(76,38,0x16B8B0,0x16B8B0);grid.material.transparent=true;grid.material.opacity=.12;grid.position.y=.02;scene.add(grid);
+[[76,.3,-26],[76,.3,26]].forEach(a=>B(a[0],.3,.4,0x45D6E8,0,.15,a[2],0,glow(0x45D6E8)));
+[-38,38].forEach(x=>{B(.5,10,52,0x173C59,x,5,0);B(.2,.3,52,0x45D6E8,x+(x<0?.3:-.3),.3,0,0,glow(0x45D6E8))});
+B(76,10,.5,0x173C59,0,5,-26);B(70,3.5,.1,0x45D6E8,0,6,-25.7,0,glass(0x45D6E8));B(76,.25,.6,0x8064C9,0,9.9,-26,0,glow(0x8064C9));
+label('AI MARKETING AGENCY',0,8.6,-25.4,16);
+function plant(x,z){B(1,.8,1,0x26334C,x,.4,z);[[0,1.6,0,.9],[.4,1.2,.3,.6],[-.4,1.3,-.2,.6]].forEach(a=>add(new T.SphereGeometry(a[3],10,8),M(0x2fa36b),x+a[0],a[1],z+a[2]))}
+[[-35,-23],[35,-23],[-35,23],[35,23],[-26,-23],[26,-23],[-26,18],[26,18],[-6,-23],[6,-23]].forEach(p=>plant(p[0],p[1]));
+/* reception */
+B(10,2.2,2.5,0x26334C,0,1.1,21);B(10,.15,2.7,0x45D6E8,0,2.25,21,0,glow(0x45D6E8));B(7,.12,.1,0x8064C9,0,.6,19.7,0,glow(0x8064C9));label('RECEPTION',0,5.2,21);
+/* executive glass (Mimi) */
+B(.15,5,9,0x45D6E8,-24.5,2.5,-12.5,0,glass(0x45D6E8));B(9,5,.15,0x45D6E8,-20,2.5,-16.5,0,glass(0x45D6E8));label('EXECUTIVE OFFICE',-20,6.2,-16.5,10);
+/* conference */
+add(new T.CylinderGeometry(6.8,6.8,.1,40),M(0x26334C),-33,.05,-2);
+add(new T.CylinderGeometry(3,3,.25,32),M(0x8064C9,{roughness:.25}),-33,1.9,-2);add(new T.CylinderGeometry(.5,.8,1.8,12),M(0x101B35),-33,.9,-2);
+B(.2,5,10,0x101B35,-37.6,4.5,-2);B(.1,4.3,9,0x45D6E8,-37.4,4.5,-2,0,{emissive:0x45D6E8,emissiveIntensity:.45});label('CONFERENCE ROOM',-33,7.4,-2,13);
+for(let i=0;i<15;i++){const a=i/15*PI*2;add(new T.CylinderGeometry(.6,.6,.15,16),M(0x26334C),-33+Math.cos(a)*4.3,.85,-2+Math.sin(a)*4.3)}
+/* lounge */
+add(new T.CylinderGeometry(6,6,.1,40),M(0x8064C9,{roughness:.8}),33,.05,-2);
+B(2.2,.85,5.6,0xB9A3F5,36.4,.43,-2);B(.5,2.2,5.6,0x8064C9,37.5,1.3,-2);B(2.2,.85,2,0xB9A3F5,36.4,.43,-2);
+add(new T.CylinderGeometry(.9,.9,.8,20),M(0xF4B7D5),32.6,.4,-2);B(1.2,2.4,1,0x45D6E8,28.6,1.2,-8,0,{emissive:0x16B8B0,emissiveIntensity:.5});label('LOUNGE & BREAK AREA',33,6,-2,13);
+/* lights */
+scene.add(new T.HemisphereLight(0xD9E8F5,0x173F4A,.95));
+const sun=new T.DirectionalLight(0xffffff,.9);sun.position.set(-30,60,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-50,right:50,top:40,bottom:-40,near:10,far:150});scene.add(sun);
+[[-33,8,-2,0x8064C9],[33,8,-2,0xB9A3F5],[0,9,0,0x45D6E8],[-15,9,-8,0x16B8B0],[15,9,8,0x8064C9],[0,9,20,0x45D6E8]].forEach(l=>{const p=new T.PointLight(l[3],.7,50);p.position.set(l[0],l[1],l[2]);scene.add(p)});
+
+/* ---------- desks ---------- */
+const screens=[];
+function desk(x,z,col,i){const g=new T.Group();g.position.set(x,0,z);scene.add(g);
+ B(4.2,.2,2.4,0x26334C,0,1.9,0,g);B(.2,1.8,2.2,0x173C59,-1.9,.9,0,g);B(.2,1.8,2.2,0x173C59,1.9,.9,0,g);B(4.2,.07,.08,col,0,1.78,1.2,g,glow(col));
+ [-1,1].forEach(s=>{B(1.7,1,.1,0x101B35,s*1.05,2.95,-.7,g);const sc=B(1.55,.85,.05,0x45D6E8,s*1.05,2.95,-.64,g,{emissive:0x45D6E8,emissiveIntensity:.8});screens.push(sc);B(.15,.45,.15,0x26334C,s*1.05,2.25,-.7,g)});
+ B(1.4,.06,.45,0x101B35,-.2,2.03,.45,g);B(.2,.06,.3,0x101B35,1,2.03,.45,g);
+ const d=[()=>add(new T.CylinderGeometry(.2,.2,.35,12),M(col),1.7,2.15,.6,g),()=>add(new T.SphereGeometry(.28,10,8),M(col),1.7,2.2,.6,g),()=>B(.5,.35,.5,col,1.7,2.15,.6,g),()=>add(new T.ConeGeometry(.25,.5,8),M(col),1.7,2.25,.6,g)][i%4]();
+ add(new T.CylinderGeometry(.7,.7,.15,16),M(0x26334C),0,.85,2.0,g);add(new T.CylinderGeometry(.08,.08,.8,8),M(0x101B35),0,.4,2,g);B(1.2,1.3,.15,col,0,1.6,2.75,g);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
+
+/* ---------- robots ---------- */
+function acc(i,h){const A=(geo,c,x,y,z,rx,rz)=>{const m=add(geo,M(c,{emissive:c,emissiveIntensity:.25}),x,y,z,h);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;return m};
+ switch(i){
+ case 0:A(new T.CylinderGeometry(.45,.6,.35,5),0xF4B7D5,0,.95,0);A(new T.SphereGeometry(.1,8,8),0x45D6E8,0,1.2,0);break;
+ case 1:[-.3,.3].forEach(x=>A(new T.TorusGeometry(.2,.035,8,16),0x101B35,x,.05,.9));break;
+ case 2:A(new T.SphereGeometry(.84,16,8,0,6.28,0,1.2),0x16B8B0,0,.1,0);A(new T.BoxGeometry(.9,.06,.6),0x16B8B0,0,.3,.85);break;
+ case 3:[-1,1].forEach(s=>A(new T.ConeGeometry(.25,.5,8),0xF4B7D5,s*.3,.85,.3,0,s*-1.57));break;
+ case 4:A(new T.CylinderGeometry(.05,.05,.9,6),0xE8D36B,.95,.5,0,0,.5);break;
+ case 5:A(new T.TorusGeometry(.9,.05,8,24,PI),0x101B35,0,0,0);A(new T.CylinderGeometry(.04,.04,.6,6),0x101B35,.7,-.45,.6,1,0);break;
+ case 6:{const b=A(new T.SphereGeometry(.7,12,8),0xF4B7D5,0,.8,0);b.scale.set(1.1,.35,1.1);break}
+ case 7:A(new T.CylinderGeometry(.22,.22,.3,16),0x8064C9,0,.6,.85,1.57);break;
+ case 8:A(new T.ConeGeometry(.35,.7,12),0xF4B7D5,1.05,.2,.2,0,-1.57);break;
+ case 9:A(new T.TorusGeometry(.26,.04,8,16),0xE8D36B,.3,.05,.92);A(new T.CylinderGeometry(.03,.03,.5,6),0xE8D36B,.5,-.3,.9,0,.6);break;
+ case 10:A(new T.BoxGeometry(.6,.5,.15),0xB9A3F5,0,.95,.35);break;
+ case 11:A(new T.SphereGeometry(.84,16,8,0,6.28,0,1.2),0xEE4D2D,0,.1,0);A(new T.BoxGeometry(.9,.06,.6),0xEE4D2D,0,.3,.85);break;
+ case 12:[.25,.45,.65].forEach((hh,k)=>A(new T.BoxGeometry(.2,hh,.2),0x45D6E8,(k-1)*.3,.8+hh/2,0));break;
+ case 13:A(new T.CylinderGeometry(.04,.04,.5,6),0x2fa36b,0,1,0);A(new T.SphereGeometry(.2,8,6),0x7BD36B,.2,1.3,0);A(new T.SphereGeometry(.2,8,6),0x7BD36B,-.2,1.25,0);break;
+ case 14:[-.25,.25].forEach(x=>A(new T.CylinderGeometry(.16,.16,.45,12),0x26334C,x,.6,.8,1.57));break}}
+function robot(d,i){const col=d[4],hc=new T.Color(col).lerp(new T.Color(0xffffff),.35),g=new T.Group(),m=(c,e)=>M(c,{roughness:.3,metalness:.25,emissive:e||0,emissiveIntensity:.5});
+ const body=add(new T.SphereGeometry(.7,24,16),m(col),0,1.5,0,g);body.scale.set(1,1.15,.9);
+ add(new T.CylinderGeometry(.5,.5,.12,16),m(0x101B35,0x45D6E8),0,1.5,.55,g).rotation.x=1.57;
+ const head=new T.Group();head.position.y=2.8;g.add(head);const hm=add(new T.SphereGeometry(.8,24,16),m(hc.getHex()),0,0,0,head);hm.scale.set(1.15,.92,1);
+ const fp=add(new T.SphereGeometry(.6,20,12),m(0x101B35),0,0,.62,head);fp.scale.set(1.1,.7,.45);
+ const eyes=[-.3,.3].map(x=>add(new T.SphereGeometry(.12,12,10),m(0x45D6E8,0x45D6E8),x,.02,.88,head));
+ add(new T.CylinderGeometry(.05,.05,.45,6),m(0x26334C),0,.9,0,head);add(new T.SphereGeometry(.12,10,8),m(col,col),0,1.15,0,head);
+ [-1,1].forEach(s=>add(new T.CylinderGeometry(.22,.22,.15,14),m(col),s*.95,0,0,head).rotation.z=1.57);
+ acc(i,head);
+ const lim=(x,len,c)=>{const p=new T.Group();p.position.set(x,len>.9?.9:1.95,0);g.add(p);add(new T.CylinderGeometry(.16,.14,len,10),m(c),0,-len/2,0,p);return p};
+ const legL=lim(-.3,.9,0x26334C),legR=lim(.3,.9,0x26334C),armL=lim(-.85,.95,col),armR=lim(.85,.95,col);
+ const tag=sprite(nameTag(d[0],d[1],col),9,2.6,0,5.8,0,g);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+ const x=((i%5)-2)*10,z=-12+Math.floor(i/5)*10;desk(x,z,col,i);
+ g.position.set(x,0,z+2);g.rotation.y=PI;scene.add(g);
+ const r={idx:i,d,g,head,eyes,legL,legR,armL,armR,home:{x,z:z+2,az:z+5.2},yaw:PI,yawT:PI,pose:1,tp:1,mode:'sit',q:[],cur:null,where:'desk',az:z+5.2,rest:false,st:'Working',act:'Working at desk',bub:null,bt:0,blink:Math.random()*4};
+ g.userData.r=r;return r}
+const RS=R.map((d,i)=>robot(d,i));
+
+/* ---------- navigation / behavior ---------- */
+const P=(x,z)=>new T.Vector3(x,0,z),near=x=>x<0?-27:27;
+const rp=a=>P(-33+Math.cos(a)*5.6,-2+Math.sin(a)*5.6);
+function ring(a0,a1){let df=((a1-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI;const n=Math.max(1,Math.ceil(Math.abs(df)/.45)),o=[rp(a0)];for(let k=1;k<=n;k++)o.push(rp(a0+df*k/n));return o}
+function route(r,d){const p=r.g.position;let pts=[],cx;
+ if(r.where==='conf'){pts=ring(r.ang,0);cx=-27}
+ else if(r.where==='lounge'){pts=[P(27,p.z)];cx=27}
+ else{if(d.kind==='desk'&&d.az===r.az)return[P(p.x,r.az),P(d.x,r.az),P(d.x,d.z)];pts.push(P(p.x,r.az));cx=near(p.x);pts.push(P(cx,r.az))}
+ const dx=d.kind==='conf'?-27:d.kind==='lounge'?27:near(d.x);
+ if(dx!==cx)pts.push(P(cx,3.2),P(dx,3.2));
+ pts.push(P(dx,d.kind==='conf'?-2:d.kind==='lounge'?d.z:d.az));
+ if(d.kind==='desk')pts.push(P(d.x,d.az),P(d.x,d.z));
+ else if(d.kind==='conf'){ring(0,d.ang).forEach(q=>pts.push(q));pts.push(P(-33+Math.cos(d.ang)*4.3,-2+Math.sin(d.ang)*4.3))}
+ else pts.push(P(d.x,d.z));
+ return pts}
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const W=(pts,act,done)=>({k:'walk',pts,act,st:'Walking',done}),S=o=>Object.assign({k:'wait',el:0,t:5},o);
+const meet={on:false,end:0};
+const slots=[{x:36,z:-4.5,sit:1,face:-PI/2},{x:36,z:.5,sit:1,face:-PI/2},{x:31,z:-6.5,sit:0},{x:31,z:3,sit:0}];
+function back(r){const h=r.home;r.q.push(W(route(r,{kind:'desk',x:h.x,z:h.z,az:h.az}),'Returning to workstation',()=>{r.where='desk';r.az=h.az}))}
+function plan(r){
+ if(meet.on&&!r.inMeet&&clock<meet.end-5){r.inMeet=true;const a=r.idx/15*PI*2,sx=-33+Math.cos(a)*4.3,sz=-2+Math.sin(a)*4.3;
+  r.q.push(W(route(r,{kind:'conf',ang:a}),'Walking to the conference room',()=>{r.where='conf';r.ang=a;r.az=null}),
+   S({sit:1,until:meet.end,face:Math.atan2(-33-sx,-2-sz),act:'In team meeting',st:'In meeting',ev:[{t:r.idx?rnd(3,14):1,who:r,text:r.idx?pick(['Noted!','Sounds good','Got it']):'Let’s sync, team!'}]}));return}
+ if(r.inMeet){r.inMeet=false;back(r);return}
+ if(r.where!=='desk'){back(r);return}
+ if(!r.rest){r.rest=true;r.q.push(S({sit:1,work:1,t:rnd(5,16),face:PI,act:'Working at desk',st:'Working'}));return}
+ r.rest=false;const roll=Math.random(),h=r.home;
+ if(roll<.5){const c=RS.filter(o=>o!==r&&o.where==='desk'&&o.cur&&o.cur.work&&!o.busy&&!o.inMeet);if(!c.length){r.rest=true;r.q.push(S({sit:1,work:1,t:6,face:PI,act:'Working at desk',st:'Working'}));return}
+  const p=pick(c),col=Math.random()<.4,d={kind:'desk',x:p.home.x+3.2,z:p.home.z,az:p.home.az};p.busy=true;
+  r.q.push(W(route(r,d),'Walking to '+p.d[0]+'’s desk',()=>{r.where='visit';r.az=d.az}),
+   S({t:8,vis:1,face:col?PI:-PI/2,act:col?'Reviewing content with '+p.d[0]:'Chatting with '+p.d[0],st:col?'Collaborating':'Chatting',
+    init:()=>{if(!col)p.over=P(d.x,d.z)},done:()=>{p.busy=false;p.over=null},
+    ev:[{t:.6,who:r,text:pick(col?['Take a look at this','Review this with me?']:['Got a minute?','Quick sync?','Hi there!'])},{t:3.8,who:p,text:pick(col?['Looks good so far','Let me see…']:['Sure, come over!','Welcome!','Hey!'])}]}))}
+ else if(roll<.8){const f=slots.filter(s=>!s.u);if(!f.length)return;const s=pick(f);s.u=1;
+  r.q.push(W(route(r,{kind:'lounge',x:s.x,z:s.z}),'Walking to the lounge',()=>{r.where='lounge';r.az=null}),
+   S({t:rnd(9,15),sit:s.sit,face:s.face!==undefined?s.face:Math.atan2(32.6-s.x,-2-s.z),act:'Relaxing in the lounge',st:'On break',done:()=>{s.u=0},ev:[{t:2,who:r,text:pick(['Coffee time!','Nice break','Ahh, relaxing'])}]}))}
+ else r.q.push(S({sit:1,work:1,t:rnd(6,12),face:PI,act:'Working at desk',st:'Working'}))}
+function upd(r,dt){let s=r.cur;
+ if(!s){if(!r.q.length)plan(r);s=r.cur=r.q.shift();if(!s)return;s.el=0;s.init&&s.init()}
+ const p=r.g.position;let yawT=r.yaw,tp=0;r.act=s.act;r.st=s.st;
+ if(s.k==='walk'){const t=s.pts[0];if(!t){s.done&&s.done();r.cur=null;return}
+  const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz);if(d<.12)s.pts.shift();else{const m=Math.min(d,4*dt);p.x+=dx/d*m;p.z+=dz/d*m;yawT=Math.atan2(dx,dz)}r.mode='walk'}
+ else{s.el+=dt;tp=s.sit?1:0;r.mode=s.work?'work':s.sit?'sit':'idle';
+  yawT=s.work&&r.over?Math.atan2(r.over.x-p.x,r.over.z-p.z):(s.face!==undefined?s.face:r.yaw);
+  (s.ev||[]).forEach(e=>{if(!e.f&&s.el>=e.t){e.f=1;say(e.who,e.text,3.2)}});
+  if(s.until?clock>=s.until:s.el>=s.t){s.done&&s.done();r.cur=null}}
+ r.yawT=yawT;r.tp=tp}
+const aL=(a,b,t)=>{const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI;return a+d*t};
+function anim(r,dt){const g=r.g,w=r.mode==='walk',k=Math.min(1,dt*6);r.yaw=aL(r.yaw,r.yawT,k);g.rotation.y=r.yaw;r.pose+=(r.tp-r.pose)*k;
+ const s=r.pose,sw=w?Math.sin(clock*9+r.idx)*.7:0;
+ r.legL.rotation.x=sw*(1-s)-1.5*s;r.legR.rotation.x=-sw*(1-s)-1.5*s;
+ if(r.mode==='work'){r.armL.rotation.x=-1.05+Math.sin(clock*17+r.idx)*.12;r.armR.rotation.x=-1.05+Math.sin(clock*14+r.idx*2)*.12;r.armR.rotation.z=Math.sin(clock*.8+r.idx)*.12}
+ else if(w){r.armL.rotation.x=-sw;r.armR.rotation.x=sw;r.armR.rotation.z=0}
+ else{r.armL.rotation.x=-.3+Math.sin(clock*2+r.idx)*.08;r.armR.rotation.x=-.7+Math.sin(clock*4+r.idx)*.4;r.armR.rotation.z=0}
+ g.position.y=w?Math.abs(Math.sin(clock*9+r.idx))*.12:0;
+ r.head.rotation.y=r.mode==='work'&&!r.over?Math.sin(clock*.6+r.idx*2)*.5:Math.sin(clock*.5+r.idx)*.15;
+ r.blink-=dt;const bl=r.blink<0&&r.blink>-.12;r.eyes.forEach(e=>e.scale.y=bl?.1:1);if(r.blink<-.12)r.blink=rnd(2,5);
+ if(r.bub){r.bt-=dt;if(r.bt<=0){g.remove(r.bub);r.bub.material.map.dispose();r.bub.material.dispose();r.bub=null}}}
+function say(r,text,dur){SFX.pop(r);if(r.bub){r.g.remove(r.bub);r.bub.material.map.dispose();r.bub.material.dispose()}
+ r.bub=sprite(canvasTex(512,150,c=>{c.fillStyle='#f4f7fb';c.beginPath();c.roundRect(6,6,500,100,26);c.fill();c.beginPath();c.moveTo(236,104);c.lineTo(256,140);c.lineTo(276,104);c.fill();c.fillStyle='#101B35';c.font='bold 40px system-ui';c.textAlign='center';c.fillText(text,256,72)}),6.5,1.9,0,8.4,0,r.g);r.bt=dur}
+
+/* ---------- camera ---------- */
+const cs={th:0,ph:.95,d:78,t:new T.Vector3()},cd={th:0,ph:.95,d:78,t:new T.Vector3()};let sel=null;
+const view=(x,z,d,ph)=>{deselect(1);cd.t.set(x,0,z);cd.d=d;cd.ph=ph||.95;cd.th=0};
+$('ov').onclick=()=>view(0,0,78);$('cf').onclick=()=>view(-33,-2,36,1);$('lg').onclick=()=>view(33,-2,32,1);$('rc').onclick=()=>view(0,20,34,1.05);
+let drag=null;const cv=ren.domElement;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;cd.th-=dx*.006;cd.ph=Math.min(1.45,Math.max(.25,cd.ph-dy*.005))});
+addEventListener('pointerup',e=>{if(drag&&drag.m<6&&e.target===cv)pick3d(e);drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();cd.d=Math.min(110,Math.max(8,cd.d*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+const ray=new T.Raycaster(),mv=new T.Vector2();
+function pick3d(e){mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
+ const hit=ray.intersectObjects(RS.map(r=>r.g),true);for(const h of hit){let o=h.object;while(o&&!o.userData.r)o=o.parent;if(o){select(o.userData.r);return}}}
+function select(r){sel=r;cd.d=15;cd.ph=1.05;$('panel').style.display='block';$('pn').textContent=r.d[0];$('pt').textContent=r.d[1];$('pd').textContent=r.d[2];$('pb').textContent=r.d[3]}
+function deselect(keep){sel=null;$('panel').style.display='none'}
+$('close').onclick=()=>view(0,0,78);
+$('meet').onclick=()=>{if(meet.on)return;meet.on=true;meet.end=clock+36;RS.forEach(r=>{if(r.cur&&r.cur.k==='wait'&&!r.cur.vis){r.cur.done&&r.cur.done();r.cur=null;r.q=[]}});SFX.chime();say(RS[0],'Team meeting, please!',4)};
+RS.forEach(r=>{const b=document.createElement('button');b.innerHTML='<b>'+r.d[0]+'</b>';b.title=r.d[1];b.onclick=()=>select(r);$('roster').appendChild(b)});
+
+/* ---------- sound (synthesized, no files) ---------- */
+const SFX=(()=>{let ctx,master,mus,fx,noise,on=false,step=0,nextT=0,timer=0,acc=0;
+ const chords=[[48,55,59,64],[45,52,57,60],[41,48,52,57],[43,50,55,59]],pent=[72,74,76,79,81,84,86],f=m=>440*Math.pow(2,(m-69)/12);
+ function init(){if(ctx)return;ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  const dl=ctx.createDelay();dl.delayTime.value=.36;const fb=ctx.createGain();fb.gain.value=.38;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2000;dl.connect(lp);lp.connect(fb);fb.connect(dl);
+  mus=ctx.createGain();mus.gain.value=.55;mus.connect(master);mus.connect(dl);dl.connect(master);fx=ctx.createGain();fx.gain.value=.8;fx.connect(master);
+  noise=ctx.createBuffer(1,ctx.sampleRate*.2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ function tone(dest,m,t,dur,type,vol,att){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||.01));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+ function hiss(t,vol,freq,dur){const s=ctx.createBufferSource(),g=ctx.createGain(),b=ctx.createBiquadFilter();s.buffer=noise;s.playbackRate.value=.8+Math.random()*.6;b.type='bandpass';b.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b);b.connect(g);g.connect(fx);s.start(t);s.stop(t+dur+.02)}
+ function sched(){while(nextT<ctx.currentTime+.6){const s=step%32,ch=chords[Math.floor(s/8)];
+  if(s%8===0){ch.forEach(m=>tone(mus,m+12,nextT,2.8,'triangle',.05,.7));tone(mus,ch[0]-12,nextT,1.6,'sine',.16,.05)}
+  if(s%4===2)tone(mus,ch[0]-12,nextT,.5,'sine',.09,.02);
+  if(Math.random()<.6)tone(mus,pent[Math.floor(Math.random()*pent.length)],nextT,.7,'sine',.07,.01);
+  if(s%2===1)hiss(nextT,.018,7000,.05);
+  step++;nextT+=.3}}
+ const dist=p=>Math.min(1,Math.max(.2,1.15-cam.position.distanceTo(p)/110));
+ return{on:()=>on,
+  toggle(){init();on=!on;ctx.resume();master.gain.cancelScheduledValues(ctx.currentTime);master.gain.linearRampToValueAtTime(on?.8:0,ctx.currentTime+.6);
+   if(on){nextT=ctx.currentTime+.1;timer=setInterval(sched,150);this.blip(81)}else clearInterval(timer)},
+  blip(m){if(!on)return;tone(fx,m,ctx.currentTime,.14,'triangle',.12)},
+  pop(r){if(!on)return;const t=ctx.currentTime,v=.12*dist(r.g.position);tone(fx,79+r.idx%5,t,.12,'sine',v);tone(fx,86+r.idx%5,t+.07,.14,'sine',v)},
+  chime(){if(!on)return;const t=ctx.currentTime;[72,76,79,84].forEach((m,i)=>tone(fx,m,t+i*.14,1.2,'triangle',.14))},
+  update(dt){if(!on)return;acc+=dt;if(acc<.09)return;acc=0;const n=RS.filter(r=>r.mode==='work').length,z=Math.min(1,Math.max(.12,1.2-cs.d/90));
+   if(Math.random()<n*.05)hiss(ctx.currentTime,.05*z,2500+Math.random()*2500,.03)}}})();
+$('snd').onclick=()=>{SFX.toggle();$('snd').textContent=SFX.on()?'🔊 Sound on':'🔇 Sound'};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='snd'&&!b.disabled)SFX.blip(79)});
+/* ---------- loop ---------- */
+let clock=0,last=performance.now(),acc2=0;
+function resize(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+ if(meet.on&&clock>=meet.end){meet.on=false}
+ $('meet').disabled=meet.on;$('meet').textContent=meet.on?'Meeting in progress…':'Call team meeting';
+ RS.forEach(r=>{upd(r,dt);anim(r,dt)});SFX.update(dt);
+ RS.forEach(a=>{if(a.mode!=='walk')return;RS.forEach(b=>{if(a===b)return;const dx=a.g.position.x-b.g.position.x,dz=a.g.position.z-b.g.position.z,d=Math.hypot(dx,dz);if(d>0&&d<1.5){a.g.position.x+=dx/d*dt*1.5;a.g.position.z+=dz/d*dt*1.5}})});
+ screens.forEach((s,i)=>s.material.emissiveIntensity=.65+Math.sin(clock*1.5+i)*.2);
+ if(sel)cd.t.set(sel.g.position.x,2.5,sel.g.position.z);
+ acc2+=dt;if(sel&&acc2>.25){acc2=0;$('ps').textContent=sel.st;$('pa').textContent=sel.act}
+ const k=1-Math.exp(-dt*4);cs.th+=(cd.th-cs.th)*k;cs.ph+=(cd.ph-cs.ph)*k;cs.d+=(cd.d-cs.d)*k;cs.t.lerp(cd.t,k);
+ cam.position.set(cs.t.x+cs.d*Math.sin(cs.ph)*Math.sin(cs.th),cs.t.y+cs.d*Math.cos(cs.ph),cs.t.z+cs.d*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.t);
+ ren.render(scene,cam)}
+requestAnimationFrame(loop);
+</script></body></html>
